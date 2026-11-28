@@ -17,7 +17,7 @@
   const FIELD_RULES = [
     { key: 'customerName', labels: ['customer name *', 'customer name'] },
     { key: 'customerNameRax', labels: ['customer name (rax)'] },
-    { key: 'location', labels: ['location *', 'location'], isSelect: true },
+    { key: 'location', labels: ['location *', 'location'], isSelect: true }
     { key: 'prospectSelect', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], isSelect: true },
     { key: 'prospectText', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], inputIndex: 1 },
     { key: 'callBy', labels: ['call by *', 'call by'] },
