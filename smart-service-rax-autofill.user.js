@@ -1,53 +1,72 @@
 // ==UserScript==
 // @name         Smart Service (RAX) Auto-Fill Helper
-// @namespace    https://github.com/your-username/smart-service-rax-autofill
-// @version      0.1.0
-// @description  วางข้อความรวมๆ เพื่อแยกข้อมูลและกรอกฟอร์ม Smart Service (RAX) อัตโนมัติ
-// @match        *://*/*
+// @namespace    https://github.com/khachanon1
+// @version      0.3.0
+// @description  วางข้อความรวมๆ เพื่อแยกข้อมูลและกรอกฟอร์ม Smart Service (RAX) บนหน้า memo อัตโนมัติ
+// @match        https://ecm.pclholding.com/share/page/memo*
+// @downloadURL  https://raw.githubusercontent.com/khachanon1/smart-service-rax-autofill/main/smart-service-rax-autofill.user.js
+// @updateURL    https://raw.githubusercontent.com/khachanon1/smart-service-rax-autofill/main/smart-service-rax-autofill.user.js
 // @grant        none
 // ==/UserScript==
 
 (function () {
   'use strict';
 
-  // ป้องกันการรันซ้ำหากเปิดหน้าต่างซ้อน
   if (document.getElementById('rax-autofill-launcher')) return;
 
-  // กฎการจับคู่ Label บนหน้าฟอร์มกับคีย์ข้อมูลที่แยกได้
-  // สามารถเพิ่ม/ปรับคำค้นหา label หรือ id/name ให้ตรงกับ DOM จริงของระบบได้
+  // สามารถเพิ่ม id หรือ name ของช่องจริงลงใน selectors ได้เลยถ้าต้องการความแม่นยำ 100%
+  // เช่น selectors: ['#prop_customerName', '[name="customerName"]']
   const FIELD_RULES = [
-    { key: 'customerName', labels: ['customer name *', 'customer name'] },
-    { key: 'customerNameRax', labels: ['customer name (rax)'] },
-    { key: 'location', labels: ['location *', 'location'], isSelect: true },
-    { key: 'prospectSelect', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], isSelect: true },
-    { key: 'prospectText', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], inputIndex: 1 },
-    { key: 'callBy', labels: ['call by *', 'call by'] },
-    { key: 'callTel', labels: ['tel. no. *', 'call by'], matchGroup: 'call' },
-    { key: 'contactChannel', labels: ['contact channels *', 'contact channels'], isSelect: true },
-    { key: 'responseHour', labels: ['response time hour/min'], inputIndex: 0 },
-    { key: 'responseMin', labels: ['response time hour/min'], inputIndex: 1 },
-    { key: 'contactName', labels: ['contact name'] },
-    { key: 'contactTel', labels: ['contact name'], matchGroup: 'contact' },
-    { key: 'customerType', labels: ['customer type'], isSelect: true },
-    { key: 'customerEmail', labels: ['customer email'] },
-    { key: 'customerCcEmail', labels: ['customer cc email'] },
-    { key: 'product', labels: ['product'], isSelect: true },
-    { key: 'model', labels: ['model'] },
-    { key: 'serialNumber', labels: ['serial number'] },
-    { key: 'warrantyExpired', labels: ['warranty expired'] },
-    { key: 'jobDetail', labels: ['job detail *', 'job detail'] },
-    { key: 'company', labels: ['company *', 'company'], isSelect: true },
-    { key: 'department', labels: ['department *', 'department'], isSelect: true },
-    { key: 'priority', labels: ['priority *', 'priority'], isSelect: true },
-    { key: 'issueDate', labels: ['issue date *', 'issue date'] },
-    { key: 'issueHour', labels: ['hour/min *', 'issue date'], inputIndex: 0 },
-    { key: 'issueMin', labels: ['hour/min *', 'issue date'], inputIndex: 1 },
-    { key: 'assignTo', labels: ['assign to *', 'assign to'], isSelect: true },
-    { key: 'messageToAssignment', labels: ['message to assignment'] }
+    { key: 'customerName', labels: ['customer name *', 'customer name'], selectors: [] },
+    { key: 'customerNameRax', labels: ['customer name (rax)'], selectors: [] },
+    { key: 'location', labels: ['location *', 'location'], isSelect: true, selectors: [] },
+    { key: 'prospectSelect', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], isSelect: true, selectors: [] },
+    { key: 'prospectText', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], inputIndex: 1, selectors: [] },
+    { key: 'callBy', labels: ['call by *', 'call by'], selectors: [] },
+    { key: 'callTel', labels: ['tel. no. *', 'call by'], matchGroup: 'call', selectors: [] },
+    { key: 'contactChannel', labels: ['contact channels *', 'contact channels'], isSelect: true, selectors: [] },
+    { key: 'responseHour', labels: ['response time hour/min'], inputIndex: 0, selectors: [] },
+    { key: 'responseMin', labels: ['response time hour/min'], inputIndex: 1, selectors: [] },
+    { key: 'contactName', labels: ['contact name'], selectors: [] },
+    { key: 'contactTel', labels: ['contact name'], matchGroup: 'contact', selectors: [] },
+    { key: 'customerType', labels: ['customer type'], isSelect: true, selectors: [] },
+    { key: 'customerEmail', labels: ['customer email'], selectors: [] },
+    { key: 'customerCcEmail', labels: ['customer cc email'], selectors: [] },
+    { key: 'product', labels: ['product'], isSelect: true, selectors: [] },
+    { key: 'model', labels: ['model'], selectors: [] },
+    { key: 'serialNumber', labels: ['serial number'], selectors: [] },
+    { key: 'warrantyExpired', labels: ['warranty expired'], selectors: [] },
+    { key: 'jobDetail', labels: ['job detail *', 'job detail'], selectors: [] },
+    { key: 'company', labels: ['company *', 'company'], isSelect: true, selectors: [] },
+    { key: 'department', labels: ['department *', 'department'], isSelect: true, selectors: [] },
+    { key: 'priority', labels: ['priority *', 'priority'], isSelect: true, selectors: [] },
+    { key: 'issueDate', labels: ['issue date *', 'issue date'], selectors: [] },
+    { key: 'issueHour', labels: ['hour/min *', 'issue date'], inputIndex: 0, selectors: [] },
+    { key: 'issueMin', labels: ['hour/min *', 'issue date'], inputIndex: 1, selectors: [] },
+    { key: 'assignTo', labels: ['assign to *', 'assign to'], isSelect: true, selectors: [] },
+    { key: 'messageToAssignment', labels: ['message to assignment'], selectors: [] }
   ];
 
   function normalizeText(str) {
     return (str || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  // รวบรวม document หลัก และ document ใน iframe ที่เข้าถึงได้
+  function getAccessibleDocuments() {
+    const docs = [document];
+    const iframes = Array.from(document.querySelectorAll('iframe'));
+
+    for (const frame of iframes) {
+      try {
+        const frameDoc = frame.contentDocument || frame.contentWindow?.document;
+        if (frameDoc && frameDoc.body) {
+          docs.push(frameDoc);
+        }
+      } catch (_) {
+        // ข้าม iframe ที่ติด cross-origin
+      }
+    }
+    return docs;
   }
 
   function dispatchFormEvents(el) {
@@ -70,10 +89,10 @@
     const normTarget = normalizeText(targetValue);
     const options = Array.from(selectEl.options || []);
 
-    // 1) ตรงตัวอักษรแบบ normalized
-    let matched = options.find((opt) => normalizeText(opt.textContent) === normTarget || normalizeText(opt.value) === normTarget);
+    let matched = options.find(
+      (opt) => normalizeText(opt.textContent) === normTarget || normalizeText(opt.value) === normTarget
+    );
 
-    // 2) บางส่วนของข้อความ (เช่น "High" ตรงกับ "High (Urgent)" หรือ "Phone" ตรงกับ "Phone / Call")
     if (!matched) {
       matched = options.find((opt) => {
         const txt = normalizeText(opt.textContent);
@@ -89,31 +108,55 @@
     return true;
   }
 
-  // ค้นหา control ที่อยู่ใกล้ข้อความ label บนหน้าตาราง/ฟอร์ม
+  function findBySelectors(selectors = []) {
+    if (!Array.isArray(selectors) || selectors.length === 0) return [];
+    const docs = getAccessibleDocuments();
+    const found = [];
+
+    for (const doc of docs) {
+      for (const sel of selectors) {
+        try {
+          const matches = Array.from(doc.querySelectorAll(sel)).filter(
+            (el) => !el.closest('#rax-autofill-modal') && !el.disabled
+          );
+          found.push(...matches);
+        } catch (_) {
+          // ข้าม selector ที่ไม่ถูกต้อง
+        }
+      }
+    }
+    return found;
+  }
+
   function findControlsNearLabel(labelText, isSelect = false) {
     const target = normalizeText(labelText);
-    const candidates = Array.from(document.querySelectorAll('td, th, label, span, div, p'));
+    const docs = getAccessibleDocuments();
+    const selector = isSelect
+      ? 'select'
+      : 'input:not([type="hidden"]):not([type="button"]):not([type="submit"]), textarea';
 
-    for (const cell of candidates) {
-      // เอาเฉพาะ node ที่ข้อความสั้นพอจะเป็น label ไม่ใช่ container ใหญ่ทั้งหน้า
-      const ownText = normalizeText(cell.innerText || cell.textContent);
-      if (!ownText || ownText.length > 80) continue;
-      if (ownText === target || ownText.startsWith(target)) {
-        const row = cell.closest('tr') || cell.parentElement;
-        if (!row) continue;
+    for (const doc of docs) {
+      const candidates = Array.from(doc.querySelectorAll('td, th, label, span, div, p'));
 
-        const selector = isSelect ? 'select' : 'input:not([type="hidden"]):not([type="button"]):not([type="submit"]), textarea';
-        const controls = Array.from(row.querySelectorAll(selector)).filter((el) => {
-          return !el.closest('#rax-autofill-modal') && !el.disabled;
-        });
+      for (const cell of candidates) {
+        const ownText = normalizeText(cell.innerText || cell.textContent);
+        if (!ownText || ownText.length > 80) continue;
 
-        if (controls.length > 0) return controls;
+        if (ownText === target || ownText.startsWith(target)) {
+          const row = cell.closest('tr') || cell.parentElement;
+          if (!row) continue;
+
+          const controls = Array.from(row.querySelectorAll(selector)).filter(
+            (el) => !el.closest('#rax-autofill-modal') && !el.disabled
+          );
+
+          if (controls.length > 0) return controls;
+        }
       }
     }
     return [];
   }
 
-  // แยกข้อความรวมๆ เป็น object ข้อมูล
   function parseRawText(rawText) {
     const data = {};
     const lines = rawText
@@ -153,7 +196,6 @@
     let activeKey = null;
 
     for (const line of lines) {
-      // จับรูปแบบ "หัวข้อ : รายละเอียด" หรือ "หัวข้อ = รายละเอียด"
       const sepMatch = line.match(/^([^:=]+?)\s*[:=]\s*(.+)$/);
       if (sepMatch) {
         const rawLabel = normalizeText(sepMatch[1]);
@@ -170,7 +212,6 @@
         }
       }
 
-      // หากยังไม่มี key หรืออยู่ใน Job Detail ให้ต่อข้อความเข้าไป
       if (activeKey === 'jobDetail' || activeKey === 'messageToAssignment') {
         data[activeKey] = `${data[activeKey]}\n${line}`;
       } else if (!data.jobDetail) {
@@ -181,7 +222,6 @@
       }
     }
 
-    // Fallback ดึง Email และเบอร์โทร หากยังไม่ได้แยก
     if (!data.customerEmail) {
       const emailMatch = rawText.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
       if (emailMatch) data.customerEmail = emailMatch[0];
@@ -191,7 +231,6 @@
     if (!data.callTel && phones[0]) data.callTel = phones[0].trim();
     if (!data.contactTel && phones[1]) data.contactTel = phones[1].trim();
 
-    // แยก Response Time (เช่น "1:30" หรือ "1 hr 30 min" หรือ "90")
     if (data.responseTime) {
       const hm = data.responseTime.match(/(\d+)\s*(?::|h|hr|ชั่วโมง)?\s*(\d+)?/i);
       if (hm) {
@@ -200,7 +239,6 @@
       }
     }
 
-    // แยก Issue Time (เช่น "14:25" หรือ "14.25")
     if (data.issueTime) {
       const tm = data.issueTime.match(/(\d{1,2})\s*[:.]\s*(\d{1,2})/);
       if (tm) {
@@ -219,10 +257,13 @@
       const val = parsed[rule.key];
       if (!val) continue;
 
-      const controls = findControlsNearLabel(rule.labels[0], Boolean(rule.isSelect)) ||
-        (rule.labels[1] ? findControlsNearLabel(rule.labels[1], Boolean(rule.isSelect)) : []);
+      let controls = findBySelectors(rule.selectors);
+      if (controls.length === 0) {
+        controls =
+          findControlsNearLabel(rule.labels[0], Boolean(rule.isSelect)) ||
+          (rule.labels[1] ? findControlsNearLabel(rule.labels[1], Boolean(rule.isSelect)) : []);
+      }
 
-      // กรณีเบอร์โทรในแถวเดียวกันกับ Call By / Contact Name มักเป็น input ตัวที่ 2 ของแถว
       let targetEl = null;
       if (rule.matchGroup === 'call' || rule.matchGroup === 'contact') {
         const allInputsInRow = findControlsNearLabel(rule.labels[0], false);
@@ -249,7 +290,6 @@
     return report;
   }
 
-  // สร้างปุ่มเปิดหน้าต่างและ modal บนหน้าเว็บ
   const launcher = document.createElement('button');
   launcher.id = 'rax-autofill-launcher';
   launcher.textContent = 'RAX Auto-Fill';
@@ -291,7 +331,7 @@
 
   modal.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong>วางข้อความรวมๆ เพื่อกรอกฟอร์ม</strong>
+      <strong>วางข้อความรวมๆ (Smart Service RAX)</strong>
       <button id="rax-close-btn" style="background:none;border:none;font-size:16px;cursor:pointer;">✕</button>
     </div>
     <textarea id="rax-raw-input" rows="8" placeholder="ตัวอย่าง:
