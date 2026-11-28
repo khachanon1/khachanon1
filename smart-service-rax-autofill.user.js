@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Smart Service (RAX) Auto-Fill Helper
+// @name         Smart Service (RAX) Floating Tab Auto-Fill
 // @namespace    https://github.com/khachanon1
-// @version      0.3.0
-// @description  วางข้อความรวมๆ เพื่อแยกข้อมูลและกรอกฟอร์ม Smart Service (RAX) บนหน้า memo อัตโนมัติ
+// @version      0.4.0
+// @description  แท็บเล็กๆ บนหน้า Smart Service (RAX) สำหรับวางข้อความรวมแล้วกรอกลงฟอร์มจริงอัตโนมัติ
 // @match        https://ecm.pclholding.com/share/page/memo*
 // @downloadURL  https://raw.githubusercontent.com/khachanon1/smart-service-rax-autofill/main/smart-service-rax-autofill.user.js
 // @updateURL    https://raw.githubusercontent.com/khachanon1/smart-service-rax-autofill/main/smart-service-rax-autofill.user.js
@@ -12,59 +12,51 @@
 (function () {
   'use strict';
 
-  if (document.getElementById('rax-autofill-launcher')) return;
+  if (document.getElementById('rax-tab-container')) return;
 
-  // สามารถเพิ่ม id หรือ name ของช่องจริงลงใน selectors ได้เลยถ้าต้องการความแม่นยำ 100%
-  // เช่น selectors: ['#prop_customerName', '[name="customerName"]']
   const FIELD_RULES = [
-    { key: 'customerName', labels: ['customer name *', 'customer name'], selectors: [] },
-    { key: 'customerNameRax', labels: ['customer name (rax)'], selectors: [] },
-    { key: 'location', labels: ['location *', 'location'], isSelect: true, selectors: [] },
-    { key: 'prospectSelect', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], isSelect: true, selectors: [] },
-    { key: 'prospectText', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], inputIndex: 1, selectors: [] },
-    { key: 'callBy', labels: ['call by *', 'call by'], selectors: [] },
-    { key: 'callTel', labels: ['tel. no. *', 'call by'], matchGroup: 'call', selectors: [] },
-    { key: 'contactChannel', labels: ['contact channels *', 'contact channels'], isSelect: true, selectors: [] },
-    { key: 'responseHour', labels: ['response time hour/min'], inputIndex: 0, selectors: [] },
-    { key: 'responseMin', labels: ['response time hour/min'], inputIndex: 1, selectors: [] },
-    { key: 'contactName', labels: ['contact name'], selectors: [] },
-    { key: 'contactTel', labels: ['contact name'], matchGroup: 'contact', selectors: [] },
-    { key: 'customerType', labels: ['customer type'], isSelect: true, selectors: [] },
-    { key: 'customerEmail', labels: ['customer email'], selectors: [] },
-    { key: 'customerCcEmail', labels: ['customer cc email'], selectors: [] },
-    { key: 'product', labels: ['product'], isSelect: true, selectors: [] },
-    { key: 'model', labels: ['model'], selectors: [] },
-    { key: 'serialNumber', labels: ['serial number'], selectors: [] },
-    { key: 'warrantyExpired', labels: ['warranty expired'], selectors: [] },
-    { key: 'jobDetail', labels: ['job detail *', 'job detail'], selectors: [] },
-    { key: 'company', labels: ['company *', 'company'], isSelect: true, selectors: [] },
-    { key: 'department', labels: ['department *', 'department'], isSelect: true, selectors: [] },
-    { key: 'priority', labels: ['priority *', 'priority'], isSelect: true, selectors: [] },
-    { key: 'issueDate', labels: ['issue date *', 'issue date'], selectors: [] },
-    { key: 'issueHour', labels: ['hour/min *', 'issue date'], inputIndex: 0, selectors: [] },
-    { key: 'issueMin', labels: ['hour/min *', 'issue date'], inputIndex: 1, selectors: [] },
-    { key: 'assignTo', labels: ['assign to *', 'assign to'], isSelect: true, selectors: [] },
-    { key: 'messageToAssignment', labels: ['message to assignment'], selectors: [] }
+    { key: 'customerName', labels: ['customer name *', 'customer name'] },
+    { key: 'customerNameRax', labels: ['customer name (rax)'] },
+    { key: 'location', labels: ['location *', 'location'], isSelect: true },
+    { key: 'prospectSelect', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], isSelect: true },
+    { key: 'prospectText', labels: ['prospect (pre-sale) *', 'prospect (pre-sale)'], inputIndex: 1 },
+    { key: 'callBy', labels: ['call by *', 'call by'] },
+    { key: 'callTel', labels: ['tel. no. *', 'call by'], matchGroup: 'call' },
+    { key: 'contactChannel', labels: ['contact channels *', 'contact channels'], isSelect: true },
+    { key: 'responseHour', labels: ['response time hour/min'], inputIndex: 0 },
+    { key: 'responseMin', labels: ['response time hour/min'], inputIndex: 1 },
+    { key: 'contactName', labels: ['contact name'] },
+    { key: 'contactTel', labels: ['contact name'], matchGroup: 'contact' },
+    { key: 'customerType', labels: ['customer type'], isSelect: true },
+    { key: 'customerEmail', labels: ['customer email'] },
+    { key: 'customerCcEmail', labels: ['customer cc email'] },
+    { key: 'product', labels: ['product'], isSelect: true },
+    { key: 'model', labels: ['model'] },
+    { key: 'serialNumber', labels: ['serial number'] },
+    { key: 'warrantyExpired', labels: ['warranty expired'] },
+    { key: 'jobDetail', labels: ['job detail *', 'job detail'] },
+    { key: 'company', labels: ['company *', 'company'], isSelect: true },
+    { key: 'department', labels: ['department *', 'department'], isSelect: true },
+    { key: 'priority', labels: ['priority *', 'priority'], isSelect: true },
+    { key: 'issueDate', labels: ['issue date *', 'issue date'] },
+    { key: 'issueHour', labels: ['hour/min *', 'issue date'], inputIndex: 0 },
+    { key: 'issueMin', labels: ['hour/min *', 'issue date'], inputIndex: 1 },
+    { key: 'assignTo', labels: ['assign to *', 'assign to'], isSelect: true },
+    { key: 'messageToAssignment', labels: ['message to assignment'] }
   ];
 
   function normalizeText(str) {
     return (str || '').toString().trim().toLowerCase().replace(/\s+/g, ' ');
   }
 
-  // รวบรวม document หลัก และ document ใน iframe ที่เข้าถึงได้
   function getAccessibleDocuments() {
     const docs = [document];
     const iframes = Array.from(document.querySelectorAll('iframe'));
-
     for (const frame of iframes) {
       try {
         const frameDoc = frame.contentDocument || frame.contentWindow?.document;
-        if (frameDoc && frameDoc.body) {
-          docs.push(frameDoc);
-        }
-      } catch (_) {
-        // ข้าม iframe ที่ติด cross-origin
-      }
+        if (frameDoc && frameDoc.body) docs.push(frameDoc);
+      } catch (_) {}
     }
     return docs;
   }
@@ -108,26 +100,6 @@
     return true;
   }
 
-  function findBySelectors(selectors = []) {
-    if (!Array.isArray(selectors) || selectors.length === 0) return [];
-    const docs = getAccessibleDocuments();
-    const found = [];
-
-    for (const doc of docs) {
-      for (const sel of selectors) {
-        try {
-          const matches = Array.from(doc.querySelectorAll(sel)).filter(
-            (el) => !el.closest('#rax-autofill-modal') && !el.disabled
-          );
-          found.push(...matches);
-        } catch (_) {
-          // ข้าม selector ที่ไม่ถูกต้อง
-        }
-      }
-    }
-    return found;
-  }
-
   function findControlsNearLabel(labelText, isSelect = false) {
     const target = normalizeText(labelText);
     const docs = getAccessibleDocuments();
@@ -137,7 +109,6 @@
 
     for (const doc of docs) {
       const candidates = Array.from(doc.querySelectorAll('td, th, label, span, div, p'));
-
       for (const cell of candidates) {
         const ownText = normalizeText(cell.innerText || cell.textContent);
         if (!ownText || ownText.length > 80) continue;
@@ -147,9 +118,8 @@
           if (!row) continue;
 
           const controls = Array.from(row.querySelectorAll(selector)).filter(
-            (el) => !el.closest('#rax-autofill-modal') && !el.disabled
+            (el) => !el.closest('#rax-tab-container') && !el.disabled
           );
-
           if (controls.length > 0) return controls;
         }
       }
@@ -257,12 +227,9 @@
       const val = parsed[rule.key];
       if (!val) continue;
 
-      let controls = findBySelectors(rule.selectors);
-      if (controls.length === 0) {
-        controls =
-          findControlsNearLabel(rule.labels[0], Boolean(rule.isSelect)) ||
-          (rule.labels[1] ? findControlsNearLabel(rule.labels[1], Boolean(rule.isSelect)) : []);
-      }
+      const controls =
+        findControlsNearLabel(rule.labels[0], Boolean(rule.isSelect)) ||
+        (rule.labels[1] ? findControlsNearLabel(rule.labels[1], Boolean(rule.isSelect)) : []);
 
       let targetEl = null;
       if (rule.matchGroup === 'call' || rule.matchGroup === 'contact') {
@@ -290,89 +257,93 @@
     return report;
   }
 
-  const launcher = document.createElement('button');
-  launcher.id = 'rax-autofill-launcher';
-  launcher.textContent = 'RAX Auto-Fill';
-  Object.assign(launcher.style, {
+  // สร้างแท็บเล็กๆ เกาะขอบขวาของหน้าจอ
+  const container = document.createElement('div');
+  container.id = 'rax-tab-container';
+  Object.assign(container.style, {
     position: 'fixed',
-    right: '16px',
-    bottom: '16px',
+    top: '120px',
+    right: '0px',
     zIndex: '999999',
-    padding: '10px 14px',
-    borderRadius: '8px',
-    border: 'none',
-    background: '#1d4ed8',
-    color: '#ffffff',
-    fontWeight: '600',
-    fontSize: '13px',
-    cursor: 'pointer',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.2)'
+    display: 'flex',
+    alignItems: 'flex-start',
+    fontFamily: 'Tahoma, sans-serif',
+    fontSize: '12px'
   });
 
-  const modal = document.createElement('div');
-  modal.id = 'rax-autofill-modal';
-  Object.assign(modal.style, {
-    position: 'fixed',
-    right: '16px',
-    bottom: '64px',
-    width: '400px',
-    maxWidth: 'calc(100vw - 32px)',
-    zIndex: '999999',
+  const tabHandle = document.createElement('button');
+  tabHandle.id = 'rax-tab-handle';
+  tabHandle.textContent = 'กรอกรวม';
+  Object.assign(tabHandle.style, {
+    writingMode: 'vertical-rl',
+    padding: '10px 6px',
+    background: '#b91c1c',
+    color: '#ffffff',
+    border: '1px solid #991b1b',
+    borderRight: 'none',
+    borderTopLeftRadius: '8px',
+    borderBottomLeftRadius: '8px',
+    fontWeight: 'bold',
+    cursor: 'pointer',
+    boxShadow: '-2px 2px 8px rgba(0,0,0,0.2)'
+  });
+
+  const drawer = document.createElement('div');
+  drawer.id = 'rax-tab-drawer';
+  Object.assign(drawer.style, {
+    width: '340px',
     background: '#ffffff',
     color: '#111827',
-    border: '1px solid #d1d5db',
-    borderRadius: '10px',
-    padding: '14px',
-    boxShadow: '0 10px 25px rgba(0,0,0,0.25)',
-    display: 'none',
-    fontFamily: 'sans-serif',
-    fontSize: '13px'
+    border: '1px solid #cbd5e1',
+    borderRight: 'none',
+    borderBottomLeftRadius: '8px',
+    padding: '10px',
+    boxShadow: '-4px 4px 16px rgba(0,0,0,0.2)',
+    display: 'none'
   });
 
-  modal.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-      <strong>วางข้อความรวมๆ (Smart Service RAX)</strong>
-      <button id="rax-close-btn" style="background:none;border:none;font-size:16px;cursor:pointer;">✕</button>
+  drawer.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong style="color:#991b1b;">ใส่รายละเอียดรวม (RAX)</strong>
+      <button id="rax-tab-close" style="background:none;border:none;font-size:14px;cursor:pointer;">✕</button>
     </div>
-    <textarea id="rax-raw-input" rows="8" placeholder="ตัวอย่าง:
-Customer Name: บริษัท ตัวอย่าง จำกัด
-Location: Khon Kaen
-Call By: สมชาย
-Tel: 0812345678
-Contact Channel: Phone
-Product: 360TechX TMS
-Serial Number: SN-001
-Priority: High
-Job Detail: แจ้งปัญหาการส่งข้อมูลหน้างานล่าช้า" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #9ca3af;border-radius:6px;font-size:12px;"></textarea>
-    <div style="display:flex;gap:8px;margin-top:8px;">
-      <button id="rax-run-fill" style="flex:1;padding:8px;border:none;border-radius:6px;background:#16a34a;color:#fff;font-weight:600;cursor:pointer;">กรอกฟอร์มอัตโนมัติ</button>
-      <button id="rax-clear-input" style="padding:8px 10px;border:1px solid #d1d5db;border-radius:6px;background:#f9fafb;cursor:pointer;">ล้าง</button>
+    <textarea id="rax-tab-input" rows="9" placeholder="วางข้อความรวมๆ ที่นี่ เช่น:
+Customer Name: ...
+Location: ...
+Call By: ...
+Tel: ...
+Priority: ...
+Job Detail: ..." style="width:100%;box-sizing:border-box;padding:6px;border:1px solid #94a3b8;border-radius:4px;font-size:12px;"></textarea>
+    <div style="display:flex;gap:6px;margin-top:8px;">
+      <button id="rax-tab-fill" style="flex:1;padding:6px 10px;border:none;border-radius:4px;background:#16a34a;color:#fff;font-weight:bold;cursor:pointer;">กรอกลงเว็บทันที</button>
+      <button id="rax-tab-clear" style="padding:6px 8px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;cursor:pointer;">ล้าง</button>
     </div>
-    <div id="rax-status" style="margin-top:8px;font-size:12px;color:#374151;line-height:1.4;"></div>
+    <div id="rax-tab-status" style="margin-top:8px;font-size:11px;color:#334155;line-height:1.4;"></div>
   `;
 
-  document.body.appendChild(launcher);
-  document.body.appendChild(modal);
+  container.appendChild(tabHandle);
+  container.appendChild(drawer);
+  document.body.appendChild(container);
 
-  launcher.addEventListener('click', () => {
-    modal.style.display = modal.style.display === 'none' ? 'block' : 'none';
+  tabHandle.addEventListener('click', () => {
+    drawer.style.display = drawer.style.display === 'none' ? 'block' : 'none';
   });
 
-  modal.querySelector('#rax-close-btn').addEventListener('click', () => {
-    modal.style.display = 'none';
+  drawer.querySelector('#rax-tab-close').addEventListener('click', () => {
+    drawer.style.display = 'none';
   });
 
-  modal.querySelector('#rax-clear-input').addEventListener('click', () => {
-    modal.querySelector('#rax-raw-input').value = '';
-    modal.querySelector('#rax-status').textContent = '';
+  drawer.querySelector('#rax-tab-clear').addEventListener('click', () => {
+    drawer.querySelector('#rax-tab-input').value = '';
+    drawer.querySelector('#rax-tab-status').textContent = '';
   });
 
-  modal.querySelector('#rax-run-fill').addEventListener('click', () => {
-    const raw = modal.querySelector('#rax-raw-input').value;
+  drawer.querySelector('#rax-tab-fill').addEventListener('click', () => {
+    const raw = drawer.querySelector('#rax-tab-input').value;
     const parsed = parseRawText(raw);
     const result = applyParsedDataToForm(parsed);
-    modal.querySelector('#rax-status').innerHTML =
-      `<strong>กรอกสำเร็จ (${result.filled.length}):</strong> ${result.filled.join(', ') || '-'}<br>` +
-      `<strong>ข้าม/หาไม่เจอ (${result.skipped.length}):</strong> ${result.skipped.join(', ') || '-'}`;
+    drawer.querySelector('#rax-tab-status').innerHTML =
+      `<strong>กรอกแล้ว (${result.filled.length}):</strong> ${result.filled.join(', ') || '-'}<br>` +
+      `<strong>ไม่เข้า (${result.skipped.length}):</strong> ${result.skipped.join(', ') || '-'}`;
   });
 })();
